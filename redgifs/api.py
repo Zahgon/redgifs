@@ -93,7 +93,7 @@ class API:
         -------
         ``List[Dict[str, Union[str, int]]]``
         """
-        return self.http.get_tags()['tags']
+        pass
 
     def get_gif(self, id: str) -> GIF:
         """
@@ -110,35 +110,7 @@ class API:
         -------
         :class:`.GIF` - The GIF's info.
         """
-
-        json = self.http.get_gif(id)['gif']
-        urls = json['urls']
-        return GIF(
-            id=json['id'],
-            create_date=datetime.fromtimestamp(json['createDate'], tz=timezone.utc),
-            has_audio=json['hasAudio'],
-            width=json['width'],
-            height=json['height'],
-            likes=json['likes'],
-            tags=json['tags'],
-            verified=json['verified'],
-            views=json['views'],
-            duration=json['duration'],
-            published=json['published'],
-            urls=URL(
-                sd=urls['sd'],
-                hd=urls.get('hd'),
-                poster=urls.get('poster'),
-                thumbnail=urls['thumbnail'],
-                vthumbnail=urls.get('vthumbnail'),
-                web_url=to_web_url(json['id']),
-                file_url=build_file_url(urls['sd']),
-                embed_url=to_embed_url(urls['sd']),
-            ),
-            username=json['userName'],
-            type=json['type'],
-            avg_color=json['avgColor'],
-        )
+        pass
 
     def get_trending_gifs(self) -> List[GIF]:
         """
@@ -148,8 +120,7 @@ class API:
         -------
         List[:class:`.GIF`]
         """
-        r = self.http.get_trending_gifs()['gifs']
-        return _gifs_iter(r)
+        pass
 
     def get_trending_images(self) -> List[Image]:
         """
@@ -159,8 +130,7 @@ class API:
         -------
         List[:class:`.Image`]
         """
-        r = self.http.get_trending_images()['gifs']
-        return _images_iter(r)
+        pass
 
     def get_trending_tags(self) -> List[TagInfo]:
         """Get the trending searches on RedGifs.
@@ -182,8 +152,7 @@ class API:
                     ...
                 ]
         """
-        resp = self.http.get_trending_tags()['tags']
-        return resp
+        pass
 
     def get_top_this_week(self, count: int = 30, page: int = 1, type: MediaType = MediaType.GIF) -> SearchResult:
         """Get media from "Top This Week" section.
@@ -201,8 +170,7 @@ class API:
         -------
         :class:`.SearchResult` - Top this week results.
         """
-        resp = self.http.get_top_this_week(count, page, type)
-        return parse_search('TopThisWeek', resp, type)
+        pass
 
     def fetch_tag_suggestions(self, query: str) -> List[TagSuggestion]:
         """Get tag suggestions from RedGifs.
@@ -220,8 +188,7 @@ class API:
         -------
         List[:class:`.TagSuggestion`] - A list of ``TagSuggestion`` with tag name and count.
         """
-        result = self.http.get_tag_suggestions(query)
-        return [TagSuggestion(name=d['text'], count=d['gifs']) for d in result]
+        pass
 
     def search(
         self, search_text: Union[str, List[str]], *, order: Order = Order.TRENDING, count: int = 40, page: int = 1
@@ -244,16 +211,7 @@ class API:
         -------
         :class:`.SearchResult` - The search result.
         """
-        if len(self._tags.tags_mapping) == 0:
-            tags = _read_tags_json()
-            self._tags._set(tags)
-
-        texts = [search_text] if isinstance(search_text, str) else search_text
-        new_tags = [self._tags.search(text)[0] for text in texts]
-
-        st = '+'.join(new_tags)
-        resp = self.http.search(st, order, count, page)
-        return parse_search(st, resp, MediaType.GIF)
+        pass
 
     search_gif = search
 
@@ -284,8 +242,7 @@ class API:
         -------
         :class:`.CreatorsResult` - The search result.
         """
-        resp = self.http.search_creators(page=page, order=order, verified=verified, tags=tags)
-        return parse_creators(resp)
+        pass
 
     def search_creator(
         self,
@@ -316,8 +273,7 @@ class API:
         -------
         :class:`.CreatorResult` - The creator/user searched for.
         """
-        resp = self.http.search_creator(username, page=page, count=count, order=order, type=type)
-        return parse_creator(resp, type)
+        pass
 
     search_user = search_creator
 
@@ -334,29 +290,7 @@ class API:
         -------
         :class:`.User` - The user's details
         """
-        resp = self.http.get_user(username)
-        return User(
-            creation_time=datetime.fromtimestamp(resp['creationtime'], tz=timezone.utc),
-            description=resp.get('description'),
-            followers=resp['followers'],
-            following=resp['following'],
-            gifs=resp['gifs'],
-            name=resp.get('name'),
-            links=resp.get('links'),
-            poster=resp.get('poster'),
-            preview=resp.get('preview'),
-            profile_image_url=resp.get('profileImageUrl'),
-            profile_url=resp.get('profileUrl'),
-            published_collections=resp.get('publishedCollections'),
-            published_gifs=resp['publishedGifs'],
-            status=resp.get('status'),
-            subscription=resp['subscription'],
-            thumbnail=resp.get('thumbnail'),
-            url=resp['url'],
-            username=resp['username'],
-            verified=resp['verified'],
-            views=resp['views'],
-        )
+        pass
 
     def search_image(self, search_text: str, *, order: Order = Order.TRENDING, count: int = 40, page: int = 1) -> SearchResult:
         """
@@ -377,10 +311,7 @@ class API:
         -------
         :class:`.SearchResult` - The search result.
         """
-        # We are not going to use Tags.search() here because it doesn't matter
-        # whatever the search_text is, this API endpoints provides images nonetheless.
-        resp = self.http.search_image(search_text, order, count, page)
-        return parse_search_image(search_text, resp)
+        pass
 
     def download(self, url: str, fp: Union[str, bytes, os.PathLike[Any], io.BufferedIOBase]):
         """
@@ -410,8 +341,8 @@ class API:
             to use. If a filename is passed then a file is created with that
             filename and used instead.
         """
-        return self.http.download(url, fp)
+        pass
 
     def close(self) -> None:
         """Closes the API session."""
-        return self.http.close()
+        pass

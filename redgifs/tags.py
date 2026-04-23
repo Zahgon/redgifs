@@ -39,7 +39,7 @@ class Tags:
         self.tags_mapping = tags
 
     def _clear(self) -> None:
-        self.tags_mapping = {}
+        pass
 
     def search(self, tag: str) -> List[str]:
         """
@@ -58,21 +58,7 @@ class Tags:
         -------
         List[:class:`str`] - A list of tag names that are similar.
         """
-
-        # If this method is being used alone, then `tags_mapping` needs to be set
-        if len(self.tags_mapping) == 0:
-            self._set(_read_tags_json())
-
-        # Try to do a quick lookup, if it fails then go for difflib method
-        try:
-            return [self.tags_mapping[tag]]
-        except KeyError:
-            results = difflib.get_close_matches(tag.lower(), self.tags_mapping.values())
-
-            if len(results) == 0:
-                raise InvalidTag(tag)
-
-            return results
+        pass
 
     @overload
     def random(self, count: Literal[1] = ...) -> str: ...

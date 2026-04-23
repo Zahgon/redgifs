@@ -123,7 +123,7 @@ class HTTP:
             raise HTTPException(r, js)
 
     def close(self) -> None:
-        self.__session.close()
+        pass
 
     # TODO: Implement OAuth login support
     def login(self, username: Optional[str] = None, password: Optional[str] = None) -> None:
@@ -139,102 +139,50 @@ class HTTP:
     # GIF methods
 
     def get_tags(self, **params: Any) -> TagsResponse:
-        return self.request(Route('GET', '/v1/tags'), **params)
+        pass
 
     def get_gif(self, id: str, **params: Any) -> GetGifResponse:
-        return self.request(Route('GET', '/v2/gifs/{id}', id=id), **params)
+        pass
 
     def search(self, search_text: str, order: Order, count: int, page: int, **params: Any) -> GifResponse:
-        r = Route(
-            'GET',
-            '/v2/gifs/search?type=g&order={order}&count={count}&page={page}&tags={search_text}',
-            search_text=search_text,
-            order=order.value,
-            count=count,
-            page=page,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_top_this_week(self, count: int, page: int, type: MediaType, **params) -> GifResponse:
-        r = Route(
-            'GET',
-            '/v2/gifs/search?order=top7&count={count}&page={page}&type={type}',
-            count=count,
-            page=page,
-            type=type.value,
-        )
-        return self.request(r, **params)
+        pass
 
     # User/Creator methods
 
     def search_creators(
         self, page: int, order: Order, verified: bool, tags: Optional[List[str]], **params: Any
     ) -> CreatorsResponse:
-        url = '/v1/creators/search?page={page}&order={order}'
-        if verified:
-            url += '&verified={verified}'
-        if tags:
-            url += '&tags={tags}'
-            r = Route(
-                'GET', url, page=page, order=order.value, verified='y' if verified else 'n', tags=','.join(t for t in tags)
-            )
-            return self.request(r, **params)
-        else:
-            r = Route('GET', url, page=page, order=order.value, verified='y' if verified else 'n')
-            return self.request(r, **params)
+        pass
 
     def search_creator(
         self, username: str, page: int, count: int, order: Order, type: MediaType, **params
     ) -> CreatorResponse:
-        r = Route(
-            'GET',
-            '/v2/users/{username}/search?page={page}&count={count}&order={order}&type={type}',
-            username=username,
-            page=page,
-            count=count,
-            order=order.value,
-            type=type.value,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_user(self, username: str, **params) -> UserInfo:
-        r = Route(
-            'GET',
-            '/v1/users/{username}',
-            username=username,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_trending_gifs(self) -> GifResponse:
-        r = Route('GET', '/v2/explore/trending-gifs')
-        return self.request(r)
+        pass
 
     # Pic methods
 
     def search_image(self, search_text: str, order: Order, count: int, page: int, **params: Any) -> ImageResponse:
-        r = Route(
-            'GET',
-            '/v2/gifs/search?type=i&tags={search_text}&order={order}&count={count}&page={page}',
-            search_text=search_text,
-            order=order.value,
-            count=count,
-            page=page,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_trending_images(self) -> TrendingImagesResponse:
-        r = Route('GET', '/v2/explore/trending-images')
-        return self.request(r)
+        pass
 
     # Tag methods
 
     def get_trending_tags(self) -> TagsResponse:
-        r = Route('GET', '/v2/search/trending')
-        return self.request(r)
+        pass
 
     def get_tag_suggestions(self, query: str) -> List[TagSuggestion]:
-        r = Route('GET', '/v2/search/suggest?query={query}', query=query)
-        return self.request(r)
+        pass
 
     # download
 
@@ -242,38 +190,7 @@ class HTTP:
         self, url: str, fp: Union[str, bytes, os.PathLike[Any], io.BufferedIOBase]
     ) -> Union[Coroutine[Any, Any, int], int]:
         """A friendly method to download a RedGifs media."""
-
-        yarl_url = yarl.URL(url)
-        str_url = str(yarl_url)
-
-        def dl(url: str) -> int:
-            r = self.__session.get(url, headers=self.headers)
-            _log.debug(f'GET {url} returned code: {r.status_code}')
-
-            if r.status_code == 404:
-                raise HTTPException(r, r.json())
-
-            content_type = r.headers['Content-Type']
-            if content_type not in ['video/mp4', 'image/jpeg']:
-                _log.error(f'GET {url} returned improper content-type: {content_type}')
-                raise TypeError(f'"{url}" returned invalid content type for downloading: {content_type}')
-
-            data = r.content
-            if isinstance(fp, io.BufferedIOBase):
-                return fp.write(data)
-            else:
-                with open(fp, 'wb') as f:
-                    return f.write(data)
-
-        if yarl_url.host is not None and 'redgifs.com' in yarl_url.host:
-            if 'watch' in yarl_url.path:
-                id = yarl_url.path.strip('/watch/')
-                hd_url = self.get_gif(id)['gif']['urls'].get('hd') or self.get_gif(id)['gif']['urls'].get('sd')
-                return dl(hd_url)
-            else:
-                return dl(str_url)
-
-        raise TypeError(f'"{strip_ip(str_url)}" is not a valid RedGifs URL')
+        pass
 
 
 class AsyncHttp:
@@ -320,7 +237,7 @@ class AsyncHttp:
                 raise HTTPException(resp, js)
 
     async def close(self) -> None:
-        await self.__session.close()
+        pass
 
     async def get_temp_token(self):
         return await self.request(Route('GET', '/v2/auth/temporary'))
@@ -336,133 +253,52 @@ class AsyncHttp:
     # GIF methods
 
     def get_tags(self, **params: Any) -> Response[TagsResponse]:
-        return self.request(Route('GET', '/v1/tags'), **params)
+        pass
 
     def get_gif(self, id: str, **params: Any) -> Response[GetGifResponse]:
-        return self.request(Route('GET', '/v2/gifs/{id}', id=id), **params)
+        pass
 
     def search(self, search_text: str, order: Order, count: int, page: int, **params: Any) -> Response[GifResponse]:
-        r = Route(
-            'GET',
-            '/v2/gifs/search?type=g&order={order}&count={count}&page={page}&tags={search_text}',
-            search_text=search_text,
-            order=order.value,
-            count=count,
-            page=page,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_top_this_week(self, count: int, page: int, type: MediaType, **params) -> Response[GifResponse]:
-        r = Route(
-            'GET',
-            '/v2/gifs/search?order=top7&count={count}&page={page}&type={type}',
-            count=count,
-            page=page,
-            type=type.value,
-        )
-        return self.request(r, **params)
+        pass
 
     # User/Creator methods
 
     def search_creators(
         self, page: int, order: Order, verified: bool, tags: Optional[List[str]], **params: Any
     ) -> Response[CreatorsResponse]:
-        url = '/v1/creators/search?page={page}&order={order}'
-        if verified:
-            url += '&verified={verified}'
-        if tags:
-            url += '&tags={tags}'
-            r = Route(
-                'GET', url, page=page, order=order.value, verified='y' if verified else 'n', tags=','.join(t for t in tags)
-            )
-            return self.request(r, **params)
-        else:
-            r = Route('GET', url, page=page, order=order.value, verified='y' if verified else 'n')
-            return self.request(r, **params)
+        pass
 
     def search_creator(
         self, username: str, page: int, count: int, order: Order, type: MediaType, **params
     ) -> Response[CreatorResponse]:
-        r = Route(
-            'GET',
-            '/v2/users/{username}/search?page={page}&count={count}&order={order}&type={type}',
-            username=username,
-            page=page,
-            count=count,
-            order=order.value,
-            type=type.value,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_user(self, username: str, **params) -> Response[UserInfo]:
-        r = Route(
-            'GET',
-            '/v1/users/{username}',
-            username=username,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_trending_gifs(self) -> Response[GifResponse]:
-        r = Route('GET', '/v2/explore/trending-gifs')
-        return self.request(r)
+        pass
 
     # Pic methods
 
     def search_image(self, search_text: str, order: Order, count: int, page: int, **params: Any) -> Response[ImageResponse]:
-        r = Route(
-            'GET',
-            '/v2/gifs/search?type=i&tags={search_text}&order={order}&count={count}&page={page}',
-            search_text=search_text,
-            order=order.value,
-            count=count,
-            page=page,
-        )
-        return self.request(r, **params)
+        pass
 
     def get_trending_images(self) -> Response[TrendingImagesResponse]:
-        r = Route('GET', '/v2/explore/trending-images')
-        return self.request(r)
+        pass
 
     # Tag methods
 
     def get_trending_tags(self) -> Response[TagsResponse]:
-        r = Route('GET', '/v2/search/trending')
-        return self.request(r)
+        pass
 
     def get_tag_suggestions(self, query: str) -> Response[List[TagSuggestion]]:
-        r = Route('GET', '/v2/search/suggest?query={query}', query=query)
-        return self.request(r)
+        pass
 
     # download
 
     async def download(self, url: str, fp: Union[str, bytes, os.PathLike[Any], io.BufferedIOBase]) -> int:
-        yarl_url = yarl.URL(url)
-        str_url = str(yarl_url)
-
-        async def dl(url: str) -> int:
-            async with self.__session.get(url, headers=self.headers) as r:
-                _log.debug(f'GET {str_url} returned code: {r.status}')
-
-                content_type = r.headers['Content-Type']
-                if content_type not in ['video/mp4', 'image/jpeg']:
-                    _log.error(f'GET {url} returned improper content-type: {content_type}')
-                    raise TypeError(f'"{url}" returned invalid content type for downloading: {content_type}')
-
-                data = await r.read()
-                if isinstance(fp, io.BufferedIOBase):
-                    return fp.write(data)
-                else:
-                    with open(fp, 'wb') as f:
-                        return f.write(data)
-
-        if yarl_url.host is not None and 'redgifs.com' in yarl_url.host:
-            if 'watch' in yarl_url.path:
-                id = yarl_url.path.strip('/watch/')
-                hd_url = (await self.get_gif(id))['gif']['urls'].get('hd') or (await self.get_gif(id))['gif']['urls'].get(
-                    'sd'
-                )
-                return await dl(hd_url)
-            else:
-                return await dl(str_url)
-
-        raise TypeError(f'"{strip_ip(str_url)}" is not a valid RedGifs URL')
+        pass
